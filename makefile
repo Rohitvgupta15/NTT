@@ -14,3 +14,12 @@ ntt256 :
 
 ntt256_pipeline :
 	vcs -full64 -sverilog package.sv ntt_256pipelined.v tb_ntt_256point.v -o simv_ntt256 && ./simv_ntt256
+
+ntt256_sram :
+	vcs -full64 -sverilog package.sv ntt_256_pipelined_sram.v tb_ntt_256_pipelined_sram.v -o simv_ntt256_sram && ./simv_ntt256_sram
+
+coef :
+	vcs -full64 -sverilog +define+ARM_UD_MODEL SRAM_256_12.v coefficient_mem.v tb_coefficient_mem.v -o simv_coef && ./simv_coef
+
+twiddle :
+	vcs -full64 -sverilog package.sv twiddle_factor_mem.v SRAM_128_12.v tb_twiddle_factor_mem.v -o simv_twiddle_mem && ./simv_twiddle_mem
