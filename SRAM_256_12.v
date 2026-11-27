@@ -49,7 +49,7 @@
 //
 //      Known Work Arounds: N/A
 //
-`timescale 1 ns/1 ps
+// `timescale 1 ns/1 ps
 // If ARM_UD_MODEL is defined at Simulator Command Line, it Selects the Fast Functional Model
 `ifdef ARM_UD_MODEL
 // Following parameter Values can be overridden at Simulator Command Line.
@@ -5223,7 +5223,7 @@ task dumpmem;
 endmodule
 `endcelldefine
 `endif
-`timescale 1ns/1ps
+// `timescale 1ns/1ps
 module SRAM_256_64_error_injection (Q_out, Q_in, CLK, A, CEN, WEN, BEN, TQ);
    output [63:0] Q_out;
    input [63:0] Q_in;
