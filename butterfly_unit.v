@@ -8,7 +8,7 @@ module BFU #(
     parameter OP = 1
 ) (
     input                      clk,
-    input                      reset,
+    input                      rst_n,
     input      [WIDTH - 1 : 0] A,
     input      [WIDTH - 1 : 0] B,
     input      [WIDTH - 1 : 0] W,       // NTT twiddle  (used when OP == 1)
@@ -37,8 +37,8 @@ module BFU #(
             // Delay A by the mod_mult latency (3 cycles) so it lines up with wb.
             // Needed when a new butterfly is issued every cycle (pipelined use).
             reg [WIDTH - 1 : 0] a_d1, a_d2, a_d3;
-            always @(posedge clk or posedge reset) begin
-                if (reset) begin
+            always @(posedge clk or negedge rst_n) begin
+                if (!rst_n) begin
                     a_d1 <= {WIDTH{1'b0}};
                     a_d2 <= {WIDTH{1'b0}};
                     a_d3 <= {WIDTH{1'b0}};
@@ -51,7 +51,7 @@ module BFU #(
 
             mod_mult #(.WIDTH(WIDTH), .Q(Q)) mul (
                 .clk   (clk),
-                .reset (reset),
+                .rst_n (rst_n),
                 .start (start),
                 .a     (B),
                 .w     (W),
@@ -76,7 +76,7 @@ module BFU #(
 
             mod_mult #(.WIDTH(WIDTH), .Q(Q)) mul (
                 .clk   (clk),
-                .reset (reset),
+                .rst_n (rst_n),
                 .start (start),
                 .a     (gs_sub),
                 .w     (W_inv),
@@ -92,7 +92,7 @@ module BFU #(
             else if (OP == 2) begin : g_ct
                     mod_mult #(.WIDTH(WIDTH), .Q(Q)) mul2 (
                         .clk   (clk),
-                        .reset (reset),
+                        .rst_n (rst_n),
                         .start (start),
                         .a     (gs_add),
                         .w     (KU),
@@ -104,8 +104,8 @@ module BFU #(
         end
     endgenerate
 
-    always @(posedge clk or posedge reset) begin
-        if (reset) begin
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
             U    <= {WIDTH{1'b0}};
             V    <= {WIDTH{1'b0}};
             done <= 1'b0;
@@ -123,7 +123,7 @@ endmodule
 
 // module tb_BFU;
 //     parameter WIDTH = 32;
-//     reg clk, reset, start, op;
+//     reg clk, rst_n, start, op;
 //     reg [WIDTH - 1 : 0] A, B, W, W_inv, q;
 //     wire [WIDTH - 1 : 0] U, V;
 //     wire done;
@@ -132,7 +132,7 @@ endmodule
 //         .WIDTH(WIDTH)
 //     ) dut (
 //         .clk(clk),
-//         .reset(reset),
+//         .rst_n(rst_n),
 //         .op(op),
 //         .A(A),
 //         .B(B),
@@ -151,7 +151,7 @@ endmodule
 //     end
 
 //     initial begin
-//         reset = 1;
+//         rst_n = 0;
 //         start = 0;
 //         op    = 1'b1; // Set operation mode (1 for NTT, 0 for INTT)
 //         A     = 32'd125; // Example input values
@@ -160,7 +160,7 @@ endmodule
 //         W_inv = 32'd783;   // Montgomery form of 4298 × 2^-1
 
 //         q     = 32'd7681; // Example modulus
-//         #10 reset = 0; // Release reset after some time
+//         #10 rst_n = 1; // Release reset after some time
 //         #10 start = 1; // Start the operation
 //         #10 start = 0; // Stop the start signal
 //         @(posedge done); #1;
@@ -173,7 +173,7 @@ endmodule
 //         W_inv = 32'd783;   // Montgomery form of 4298 × 2^-1
 
 //         q     = 32'd7681; // Example modulus
-//         #10 reset = 0; // Release reset after some time
+//         #10 rst_n = 1; // Release reset after some time
 //         #10 start = 1; // Start the operation
 //         #10 start = 0; // Stop the start signal
 //         @(posedge done); #1;
