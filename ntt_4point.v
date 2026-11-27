@@ -3,7 +3,7 @@ module ntt_4point #(
     parameter [WIDTH-1:0] Q = 32'd3329   // Modulus Q (odd prime)
 ) (
     input  wire               clk,
-    input  wire               reset,
+    input  wire               rst_n,
     input  wire               start,
     input  wire [WIDTH-1:0]   a0, a1, a2, a3,
     input  wire [WIDTH-1:0]   b0, b1, b2, b3,   // plain (normal) form, 0 <= b < Q
@@ -41,33 +41,33 @@ module ntt_4point #(
     wire n1_done, n2_done, pw1_done, i1_done, i2_done;
     
     // ================= NTT stage 1 (stride 2) =================
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n1_a0 (.clk(clk), .reset(reset), .A(a0), .B(a2), .W(W1), .W_inv(32'd0), .start(start), .U(a1_0), .V(a1_2), .done(n1_done));
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n1_a1 (.clk(clk), .reset(reset), .A(a1), .B(a3), .W(W1), .W_inv(32'd0), .start(start), .U(a1_1), .V(a1_3), .done());
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n1_b0 (.clk(clk), .reset(reset), .A(b0), .B(b2), .W(W1), .W_inv(32'd0), .start(start), .U(b1_0), .V(b1_2), .done());
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n1_b1 (.clk(clk), .reset(reset), .A(b1), .B(b3), .W(W1), .W_inv(32'd0), .start(start), .U(b1_1), .V(b1_3), .done());
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n1_a0 (.clk(clk), .rst_n(rst_n), .A(a0), .B(a2), .W(W1), .W_inv(32'd0), .start(start), .U(a1_0), .V(a1_2), .done(n1_done));
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n1_a1 (.clk(clk), .rst_n(rst_n), .A(a1), .B(a3), .W(W1), .W_inv(32'd0), .start(start), .U(a1_1), .V(a1_3), .done());
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n1_b0 (.clk(clk), .rst_n(rst_n), .A(b0), .B(b2), .W(W1), .W_inv(32'd0), .start(start), .U(b1_0), .V(b1_2), .done());
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n1_b1 (.clk(clk), .rst_n(rst_n), .A(b1), .B(b3), .W(W1), .W_inv(32'd0), .start(start), .U(b1_1), .V(b1_3), .done());
 
     // ================= NTT stage 2 (stride 1) =================
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n2_a0 (.clk(clk), .reset(reset), .A(a1_0), .B(a1_1), .W(W2), .W_inv(32'd0), .start(n1_done), .U(a2_0), .V(a2_1), .done(n2_done));
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n2_a1 (.clk(clk), .reset(reset), .A(a1_2), .B(a1_3), .W(W3), .W_inv(32'd0), .start(n1_done), .U(a2_2), .V(a2_3), .done());
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n2_b0 (.clk(clk), .reset(reset), .A(b1_0), .B(b1_1), .W(W2), .W_inv(32'd0), .start(n1_done), .U(b2_0), .V(b2_1), .done());
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n2_b1 (.clk(clk), .reset(reset), .A(b1_2), .B(b1_3), .W(W3), .W_inv(32'd0), .start(n1_done), .U(b2_2), .V(b2_3), .done());
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n2_a0 (.clk(clk), .rst_n(rst_n), .A(a1_0), .B(a1_1), .W(W2), .W_inv(32'd0), .start(n1_done), .U(a2_0), .V(a2_1), .done(n2_done));
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n2_a1 (.clk(clk), .rst_n(rst_n), .A(a1_2), .B(a1_3), .W(W3), .W_inv(32'd0), .start(n1_done), .U(a2_2), .V(a2_3), .done());
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n2_b0 (.clk(clk), .rst_n(rst_n), .A(b1_0), .B(b1_1), .W(W2), .W_inv(32'd0), .start(n1_done), .U(b2_0), .V(b2_1), .done());
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n2_b1 (.clk(clk), .rst_n(rst_n), .A(b1_2), .B(b1_3), .W(W3), .W_inv(32'd0), .start(n1_done), .U(b2_2), .V(b2_3), .done());
 
     // ================= Pointwise multiply =================
     // Both A_hat and B_hat are in plain form, so mont(A_hat, B_hat) = A_hat*B_hat*R^-1.
     // A second Montgomery multiply by R^2 mod Q restores the factor R:
     //   mont(A_hat*B_hat*R^-1, R^2) = A_hat*B_hat
-    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw1_0 (.clk(clk), .reset(reset), .start(n2_done), .a(a2_0), .w(b2_0), .result(p1_0), .done(pw1_done));
-    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw1_1 (.clk(clk), .reset(reset), .start(n2_done), .a(a2_1), .w(b2_1), .result(p1_1), .done());
-    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw1_2 (.clk(clk), .reset(reset), .start(n2_done), .a(a2_2), .w(b2_2), .result(p1_2), .done());
-    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw1_3 (.clk(clk), .reset(reset), .start(n2_done), .a(a2_3), .w(b2_3), .result(p1_3), .done());
+    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw1_0 (.clk(clk), .rst_n(rst_n), .start(n2_done), .a(a2_0), .w(b2_0), .result(p1_0), .done(pw1_done));
+    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw1_1 (.clk(clk), .rst_n(rst_n), .start(n2_done), .a(a2_1), .w(b2_1), .result(p1_1), .done());
+    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw1_2 (.clk(clk), .rst_n(rst_n), .start(n2_done), .a(a2_2), .w(b2_2), .result(p1_2), .done());
+    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw1_3 (.clk(clk), .rst_n(rst_n), .start(n2_done), .a(a2_3), .w(b2_3), .result(p1_3), .done());
 
     // ================= INTT stage 1 (stride 1) =================
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(0)) i1_a (.clk(clk), .reset(reset), .A(p1_0), .B(p1_1), .W(32'd0), .W_inv(WI2), .start(pw1_done), .U(i1_0), .V(i1_1), .done(i1_done));
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(0)) i1_b (.clk(clk), .reset(reset), .A(p1_2), .B(p1_3), .W(32'd0), .W_inv(WI3), .start(pw1_done), .U(i1_2), .V(i1_3), .done());
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(0)) i1_a (.clk(clk), .rst_n(rst_n), .A(p1_0), .B(p1_1), .W(32'd0), .W_inv(WI2), .start(pw1_done), .U(i1_0), .V(i1_1), .done(i1_done));
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(0)) i1_b (.clk(clk), .rst_n(rst_n), .A(p1_2), .B(p1_3), .W(32'd0), .W_inv(WI3), .start(pw1_done), .U(i1_2), .V(i1_3), .done());
 
     // ================= INTT stage 2 (stride 2) =================
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(2)) i2_a (.clk(clk), .reset(reset), .A(i1_0), .B(i1_2), .W(32'd0), .W_inv(WI1), .start(i1_done), .U(c0), .V(c2), .done(i2_done));
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(2)) i2_b (.clk(clk), .reset(reset), .A(i1_1), .B(i1_3), .W(32'd0), .W_inv(WI1), .start(i1_done), .U(c1), .V(c3), .done());
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(2)) i2_a (.clk(clk), .rst_n(rst_n), .A(i1_0), .B(i1_2), .W(32'd0), .W_inv(WI1), .start(i1_done), .U(c0), .V(c2), .done(i2_done));
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(2)) i2_b (.clk(clk), .rst_n(rst_n), .A(i1_1), .B(i1_3), .W(32'd0), .W_inv(WI1), .start(i1_done), .U(c1), .V(c3), .done());
 
     assign done = i2_done;
 
@@ -79,7 +79,7 @@ module tb_ntt_4point;
     parameter [WIDTH-1:0] Q = 32'd3329;
 
     reg               clk;
-    reg               reset;
+    reg               rst_n;
     reg               start;
     reg  [WIDTH-1:0]  a0, a1, a2, a3;
     reg  [WIDTH-1:0]  b0, b1, b2, b3;
@@ -87,7 +87,7 @@ module tb_ntt_4point;
     wire              done;
 
     ntt_4point #(.WIDTH(WIDTH), .Q(Q)) uut (
-        .clk(clk), .reset(reset), .start(start),
+        .clk(clk), .rst_n(rst_n), .start(start),
         .a0(a0), .a1(a1), .a2(a2), .a3(a3),
         .b0(b0), .b1(b1), .b2(b2), .b3(b3),
         .c0(c0), .c1(c1), .c2(c2), .c3(c3),
@@ -101,14 +101,14 @@ module tb_ntt_4point;
     end
 
     initial begin
-        reset = 1;
+        rst_n = 0;
         start = 0;
         a0 = 32'd560;  a1 = 32'd2624; a2 = 32'd1099; a3 = 32'd2678;
         b0 = 32'd1257; b1 = 32'd1836; b2 = 32'd1995; b3 = 32'd1574;
 
         // Release reset, then give a one-clock start pulse aligned to the clock
         repeat (2) @(posedge clk);
-        reset = 0;
+        rst_n = 1;
         @(posedge clk);
         start = 1;
         @(posedge clk);

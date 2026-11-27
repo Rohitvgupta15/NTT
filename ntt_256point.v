@@ -4,7 +4,7 @@ module ntt_256point #(
     parameter Q = 32'd3329
 )(
     input  wire                 clk,
-    input  wire                 reset,
+    input  wire                 rst_n,
     input  wire                 start,
     input  wire [256*WIDTH-1:0] in,
     output wire [256*WIDTH-1:0] out,
@@ -66,7 +66,7 @@ module ntt_256point #(
     wire             bfu_done;
 
     BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) u_bfu (
-        .clk(clk), .reset(reset),
+        .clk(clk), .rst_n(rst_n),
         .A(u_reg), .B(v_reg),
         .W(twiddle_reg), .W_inv({WIDTH{1'b0}}),
         .start(bfu_start),
@@ -83,8 +83,8 @@ module ntt_256point #(
     endgenerate
 
     integer i;
-    always @(posedge clk or posedge reset) begin
-        if (reset) begin
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
             state       <= IDLE;
             stage       <= 0;
             pair_cnt    <= 0;

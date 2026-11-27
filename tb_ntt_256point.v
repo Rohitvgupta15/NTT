@@ -5,14 +5,14 @@ module tb_ntt_256point;
     parameter N     = 256;
 
     reg                    clk;
-    reg                    reset;
+    reg                    rst_n;
     reg                    start;
     reg  [N*WIDTH-1:0]     in;
     wire [N*WIDTH-1:0]     out;
     wire                   done;
 
     ntt_256point #(.WIDTH(WIDTH), .Q(Q)) uut (
-        .clk(clk), .reset(reset), .start(start),
+        .clk(clk), .rst_n(rst_n), .start(start),
         .in(in), .out(out), .done(done)
     );
 
@@ -79,11 +79,13 @@ module tb_ntt_256point;
         $readmemh("ntt256_input.hex",  in_vec);
         $readmemh("ntt256_golden.hex", golden);
 
-        reset = 1;
+        rst_n = 0;
         start = 0;
         in    = 0;
+        #1;                                          // CEN must be 1 for loadmem
+        //uut.tw1.u_sram_0.loadmem("twiddle_rom.hex");
         repeat (2) @(posedge clk);
-        reset = 0;
+        rst_n = 1;
 
         // apply input vector
         for (i = 0; i < N; i = i + 1)

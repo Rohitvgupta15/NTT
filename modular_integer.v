@@ -8,7 +8,7 @@ module mult_int #(
     parameter PROD_WIDTH  = 2 * WIDTH
 )(
     input  wire                   clk,
-    input  wire                   reset,
+    input  wire                   rst_n,
     input  wire [WIDTH-1:0]       A,
     input  wire [WIDTH-1:0]       B,
     output reg  [PROD_WIDTH-1:0]  C
@@ -31,8 +31,8 @@ module mult_int #(
     (* use_dsp = "yes" *)
     reg [PROD_WIDTH-1:0] partial_product [0:NUM_CHUNKS*NUM_CHUNKS-1];
 
-    always @(posedge clk or posedge reset) begin
-        if (reset) begin
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
             for (i = 0; i < NUM_CHUNKS*NUM_CHUNKS; i = i + 1)
                 partial_product[i] <= {PROD_WIDTH{1'b0}};
         end else begin
@@ -57,8 +57,8 @@ module mult_int #(
     end
 
     // Stage 2: Output Register
-    always @(posedge clk or posedge reset) begin
-        if (reset)
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
             C <= {PROD_WIDTH{1'b0}};
         else
             C <= result;

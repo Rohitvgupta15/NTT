@@ -13,7 +13,7 @@ module ntt_2point #(
     parameter [WIDTH-1:0] Q = 32'd3329   // Modulus Q (odd prime)
 ) (
     input  wire               clk,
-    input  wire               reset,
+    input  wire               rst_n,
     input  wire               start,
     input  wire [WIDTH-1:0]   a0, a1,
     input  wire [WIDTH-1:0]   b0, b1,      // plain (normal) form, 0 <= b < Q
@@ -34,16 +34,16 @@ module ntt_2point #(
     wire n_done, pw_done, i_done;
 
     // ================= NTT =================
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n_a (.clk(clk), .reset(reset), .A(a0), .B(a1), .W(W), .W_inv(32'd0), .start(start), .U(a1_0), .V(a1_1), .done(n_done));
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n_b (.clk(clk), .reset(reset), .A(b0), .B(b1), .W(W), .W_inv(32'd0), .start(start), .U(b1_0), .V(b1_1), .done());
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n_a (.clk(clk), .rst_n(rst_n), .A(a0), .B(a1), .W(W), .W_inv(32'd0), .start(start), .U(a1_0), .V(a1_1), .done(n_done));
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) n_b (.clk(clk), .rst_n(rst_n), .A(b0), .B(b1), .W(W), .W_inv(32'd0), .start(start), .U(b1_0), .V(b1_1), .done());
 
     // ================= Pointwise multiply =================
     // mont(A_hat, B_hat) = A_hat*B_hat*R^-1 ; the R^-1 is removed by the OP=2 INTT stage
-    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw_0 (.clk(clk), .reset(reset), .start(n_done), .a(a1_0), .w(b1_0), .result(p_0), .done(pw_done));
-    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw_1 (.clk(clk), .reset(reset), .start(n_done), .a(a1_1), .w(b1_1), .result(p_1), .done());
+    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw_0 (.clk(clk), .rst_n(rst_n), .start(n_done), .a(a1_0), .w(b1_0), .result(p_0), .done(pw_done));
+    mod_mult #(.WIDTH(WIDTH), .Q(Q)) pw_1 (.clk(clk), .rst_n(rst_n), .start(n_done), .a(a1_1), .w(b1_1), .result(p_1), .done());
 
     // ================= INTT =================
-    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(2)) i_a (.clk(clk), .reset(reset), .A(p_0), .B(p_1), .W(32'd0), .W_inv(WI), .start(pw_done), .U(c0), .V(c1), .done(i_done));
+    BFU #(.WIDTH(WIDTH), .Q(Q), .OP(2)) i_a (.clk(clk), .rst_n(rst_n), .A(p_0), .B(p_1), .W(32'd0), .W_inv(WI), .start(pw_done), .U(c0), .V(c1), .done(i_done));
 
     assign done = i_done;
 
@@ -55,7 +55,7 @@ module tb_ntt_2point;
     parameter [WIDTH-1:0] Q = 32'd3329;
 
     reg               clk;
-    reg               reset;
+    reg               rst_n;
     reg               start;
     reg  [WIDTH-1:0]  a0, a1;
     reg  [WIDTH-1:0]  b0, b1;
@@ -67,7 +67,7 @@ module tb_ntt_2point;
     reg  [WIDTH-1:0]  e0, e1;
 
     ntt_2point #(.WIDTH(WIDTH), .Q(Q)) uut (
-        .clk(clk), .reset(reset), .start(start),
+        .clk(clk), .rst_n(rst_n), .start(start),
         .a0(a0), .a1(a1),
         .b0(b0), .b1(b1),
         .c0(c0), .c1(c1),
@@ -81,7 +81,7 @@ module tb_ntt_2point;
     end
 
     initial begin
-        reset = 1;
+        rst_n = 0;
         start = 0;
         a0 = 32'd1;  a1 = 32'd2;
         b0 = 32'd3; b1 = 32'd4;
@@ -92,7 +92,7 @@ module tb_ntt_2point;
 
         // Release reset, then give a one-clock start pulse aligned to the clock
         repeat (2) @(posedge clk);
-        reset = 0;
+        rst_n = 1;
         @(posedge clk);
         start = 1;
         @(posedge clk);

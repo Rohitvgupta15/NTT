@@ -6,7 +6,7 @@ module mod_mult #(
     parameter [WIDTH-1:0] Q = 32'd7681   // Modulus Q (odd prime)
 )(
     input  wire                 clk,
-    input  wire                 reset,
+    input  wire                 rst_n,
     input  wire                 start,
     input  wire [WIDTH-1:0]     a,
     input  wire [WIDTH-1:0]     w,
@@ -18,8 +18,8 @@ module mod_mult #(
 
     // Shift register to align `start` with the 2-cycle latency of `mult_int`
     reg [1:0] start_delay;
-    always @(posedge clk or posedge reset) begin
-        if (reset)
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n)
             start_delay <= 2'b00;
         else
             start_delay <= {start_delay[0], start};
@@ -30,7 +30,7 @@ module mod_mult #(
         .CHUNK_WIDTH (6)
     ) m1 (
         .clk   (clk),
-        .reset (reset),
+        .rst_n (rst_n),
         .A     (a),
         .B     (w),
         .C     (mult_out)
@@ -41,7 +41,7 @@ module mod_mult #(
         .Q     (Q)
     ) m2 (
         .clk   (clk),
-        .reset (reset),
+        .rst_n (rst_n),
         .start (start_delay[1]),   // Pulses high when mult_out is valid
         .c     (mult_out),
         .res   (result),
@@ -60,7 +60,7 @@ endmodule
 //     parameter WIDTH = 32;
 
 //     reg              clk;
-//     reg              reset;
+//     reg              rst_n;
 //     reg              start;
 //     reg  [WIDTH-1:0] a;
 //     reg  [WIDTH-1:0] w;
@@ -73,7 +73,7 @@ endmodule
 //         .WIDTH (WIDTH)
 //     ) dut (
 //         .clk    (clk),
-//         .reset  (reset),
+//         .rst_n  (rst_n),
 //         .start  (start),
 //         .a      (a),
 //         .w      (w),
@@ -115,14 +115,14 @@ endmodule
 
 //     // Stimulus
 //     initial begin
-//         reset = 1;
+//         rst_n = 0;
 //         start = 0;
 //         a     = 0;
 //         w     = 0;
 //         q     = 0;
 
 //         #20;
-//         reset = 0;
+//         rst_n = 1;
 //         #10;
 
 //         // Test 1

@@ -8,7 +8,7 @@ module mod_red #(
     parameter [WIDTH-1:0] Q = 32'd3329       // Modulus Q (odd prime)
 )(
     input  wire                 clk,
-    input  wire                 reset,
+    input  wire                 rst_n,
     input  wire                 start,       // Input valid pulse
     input  wire [2*WIDTH-1:0]   c,           // Input product C = A * B
     output reg  [WIDTH-1:0]     res,         // Reduced output: (C * R^-1) mod Q
@@ -38,8 +38,8 @@ module mod_red #(
     wire [2*WIDTH:0] sum = c + (m * Q);
     wire [WIDTH:0]   t   = sum[2*WIDTH:WIDTH];           // X / 2^WIDTH
 
-    always @(posedge clk or posedge reset) begin
-        if (reset) begin
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
             res  <= {WIDTH{1'b0}};
             done <= 1'b0;
         end else begin

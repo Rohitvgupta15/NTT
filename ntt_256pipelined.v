@@ -3,7 +3,7 @@ module ntt_256point #(
     parameter Q     = 32'd3329
 )(
     input  wire                 clk,
-    input  wire                 reset,
+    input  wire                 rst_n,
     input  wire                 start,
     input  wire [256*WIDTH-1:0] in,
     output wire [256*WIDTH-1:0] out,
@@ -70,7 +70,7 @@ module ntt_256point #(
 
     BFU #(.WIDTH(WIDTH), .Q(Q), .OP(1)) u_bfu (
         .clk(clk),
-        .reset(reset),
+        .rst_n(rst_n),
         .A(u_in),
         .B(v_in),
         .W(w_in),
@@ -84,8 +84,8 @@ module ntt_256point #(
     // -------------------------------------------------------------
     // Pipelined Sequencing Logic
     // -------------------------------------------------------------
-    always @(posedge clk or posedge reset) begin
-        if (reset) begin
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
             stage      <= 3'd0;
             pair_cnt   <= 7'd0;
             drain_cnt  <= 3'd0;
