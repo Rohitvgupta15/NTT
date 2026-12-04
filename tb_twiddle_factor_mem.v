@@ -25,14 +25,14 @@ module tb_twiddle_factor_mem;
 
     initial begin 
         rst_n = 0;
-        tw1.u_sram_0.loadmem("twiddle_rom.hex");
-
+        tw1.rf_0.loadmem("twiddle_rom.bin");
+        @(negedge clk)
        
-        @(posedge clk)
+        @(negedge clk)
         rst_n = 1;
         for(int i = 0; i < 128; i++)begin
             tw_idx = i;
-            @(posedge clk);
+            @(negedge clk);
             $display("twiddle value %0d is %h",i,w_in);
         end
 

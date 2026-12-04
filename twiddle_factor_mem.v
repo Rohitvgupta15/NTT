@@ -19,7 +19,7 @@ module twiddle_factor_mem #(
     always @(*) begin
         w_in = w_in_o;
     end
-    SRAM_128_12 u_sram_0(
+    rf_sp_128 rf_0(
         .CLK   (clk    ) , 
         .CEN   (CEN    ) , 
         .WEN   (WEN    ) , 
@@ -42,8 +42,7 @@ module twiddle_factor_mem #(
         .TA    (7'b0   ) ,
         .TD    (12'b0  ) ,
         .TQ    (12'd0  ) ,
-        .RET1N (1'b1   ) ,
-        .STOV  (1'b0   )
+        .RET1N (1'b1   )
     );
 
 endmodule
