@@ -30,13 +30,15 @@ coefficient_mem #(
     .v_out(v_out)
 );
 task read;
-@(posedge clk)
+@(negedge clk)
         rst_n = 1;
         mode = 1;
-        for(int i = 0; i < 256; i++)begin
+        for(int i = 0; i < 256; i+=2)begin
             addr_u = i;
-            @(posedge clk);
-            $display("twiddle value %0d is %h",i,u_out);
+            addr_v = i + 1;
+            @(negedge clk);
+            $display("Coefficient value %0d is %h",i,u_out);
+            $display("Coefficient value %0d is %h",i+1,v_out);
         end
 endtask
 task write;
@@ -55,11 +57,12 @@ initial begin
         forever #5 clk = ~clk;
     end
 
-    initial begin 
+    initial begin
         rst_n = 0;
-        c.u_sram_0.loadmem("ntt256_input.hex");
-        
-       write;
+        c.u_rf_0.loadmem("ntt_256_input_even.bin");
+        c.u_rf_1.loadmem("ntt_256_input_odd.bin");
+    #1;
+    //    write;
        read;
 
      $finish;

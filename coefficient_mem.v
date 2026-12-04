@@ -23,15 +23,15 @@ module coefficient_mem  #(
     assign CEN = (!rst_n)       ? 1'b1 : 1'b0;
     assign WEN = (mode == 1'd0) ? 1'b0 : 1'b1;
 
-    SRAM_256_12 u_sram_0(
+    rf_sp_128 u_rf_0(
         .CLK   (clk    ) , 
         .CEN   (CEN    ) , 
         .WEN   (WEN    ) , 
-        .A     (addr_u ) , 
+        .A     (addr_u[7:1] ) , 
         .D     (u_in   ) , 
         .Q     (u_out  ) ,
 
-        // fix (dont change)
+       // fix (dont change)
         .CENY  (       ) ,
         .WENY  (       ) ,
         .AY    (       ) ,
@@ -46,19 +46,19 @@ module coefficient_mem  #(
         .TA    (7'b0   ) ,
         .TD    (12'b0  ) ,
         .TQ    (12'd0  ) ,
-        .RET1N (1'b1   ) ,
-        .STOV  (1'b0   )
+        .RET1N (1'b1   )
     );
 
-    SRAM_256_12 u_sram_1(
+    rf_sp_128 u_rf_1(
         .CLK   (clk    ) , 
         .CEN   (CEN    ) , 
         .WEN   (WEN    ) , 
-        .A     (addr_v ) , 
+        .A     (addr_v[7:1] ) , 
         .D     (v_in   ) , 
         .Q     (v_out  ) ,
 
         // fix (dont change)
+        // fix (dont change)
         .CENY  (       ) ,
         .WENY  (       ) ,
         .AY    (       ) ,
@@ -73,8 +73,7 @@ module coefficient_mem  #(
         .TA    (7'b0   ) ,
         .TD    (12'b0  ) ,
         .TQ    (12'd0  ) ,
-        .RET1N (1'b1   ) ,
-        .STOV  (1'b0   )
+        .RET1N (1'b1   )
     );
 
 endmodule
