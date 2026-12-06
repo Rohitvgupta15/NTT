@@ -5,3 +5,6 @@
 `include "modular_integer.v"
 `include "butterfly_unit.v"
 `include "address_generator.v"
+`include "twiddle_factor_mem.v"
+`include "coefficient_mem.v"
+`include "rf_sp_128.v"
