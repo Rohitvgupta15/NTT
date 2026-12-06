@@ -56,3 +56,21 @@ with open("ntt256_golden.hex", "w") as f:
     f.write(format_hex_lines(golden_output) + "\n")
 
 print("Files 'ntt256_input.hex' and 'ntt256_golden.hex' created successfully.")
+
+# ------------------------------------------------------------------
+# Bank files for coefficient_mem (2 x rf_sp_128, loaded with loadmem)
+#   coefficient a -> bank (parity of a), row a >> 1
+#   rf_sp_128 loadmem uses $readmemb -> 12-bit binary, one row per line
+# ------------------------------------------------------------------
+def parity(x):
+    return bin(x).count("1") & 1
+
+banks = [[0] * (N // 2), [0] * (N // 2)]
+for a, val in enumerate(random_input):
+    banks[parity(a)][a >> 1] = val
+
+for b in range(2):
+    with open(f"ntt_256_input_bank{b}.bin", "w") as f:
+        f.write("\n".join(f"{val:012b}" for val in banks[b]) + "\n")
+
+print("Files 'ntt_256_input_bank0.bin' and 'ntt_256_input_bank1.bin' created successfully.")
