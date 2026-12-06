@@ -13,7 +13,7 @@ module tb_ntt_256point;
 
     ntt_256point #(.WIDTH(WIDTH), .Q(Q)) uut (
         .clk(clk), .rst_n(rst_n), .start(start),
-        .in(in), .out(out), .done(done)
+        .out(out), .done(done)
     );
 
     // Clock: period 10
@@ -55,25 +55,7 @@ module tb_ntt_256point;
             end
         end
     endtask
-//     // Measure BFU latency (start -> done) and total NTT time
-// time t_bfu_start, t_ntt_start;
-// integer bfu_count = 0;
 
-// always @(posedge clk) begin
-//     if (uut.bfu_start)
-//         t_bfu_start = $time;
-//     if (uut.bfu_done) begin
-//         if (bfu_count == 0)
-//             $display("BFU latency = %0t ns = %0d cycles",
-//                      $time - t_bfu_start, ($time - t_bfu_start) / 10);
-//         bfu_count = bfu_count + 1;
-//     end
-// end
-
-// always @(posedge start) t_ntt_start = $time;
-// always @(posedge done)
-//     $display("NTT total = %0t ns = %0d cycles, %0d butterflies",
-//              $time - t_ntt_start, ($time - t_ntt_start) / 10, bfu_count);
 
     initial begin
         $readmemh("ntt256_input.hex",  in_vec);
@@ -83,7 +65,9 @@ module tb_ntt_256point;
         start = 0;
         in    = 0;
         #1;                                          // CEN must be 1 for loadmem
-        uut.tw1.u_sram_0.loadmem("twiddle_rom.hex");
+        uut.tw1.rf_0.loadmem("twiddle_rom.bin");
+        uut.c0.u_rf_0.loadmem("ntt_256_input_bank0.bin");  // coefficients -> ping buffer c0, parity bank 0
+        uut.c0.u_rf_1.loadmem("ntt_256_input_bank1.bin");  // coefficients -> ping buffer c0, parity bank 1
         repeat (2) @(posedge clk);
         rst_n = 1;
 

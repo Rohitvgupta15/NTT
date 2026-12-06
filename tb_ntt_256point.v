@@ -83,7 +83,7 @@ module tb_ntt_256point;
         start = 0;
         in    = 0;
         #1;                                          // CEN must be 1 for loadmem
-        //uut.tw1.u_sram_0.loadmem("twiddle_rom.hex");
+        //uut.tw1.rf_0.loadmem("twiddle_rom.hex");
         repeat (2) @(posedge clk);
         rst_n = 1;
 
