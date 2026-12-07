@@ -1,0 +1,23 @@
+# Simulation output (everything goes to build/ via the Makefile)
+build/
+csrc/
+*.daidir/
+simv*
+*.vcd
+*.fsdb
+*.log
+*.key
+vc_hdrs.h
+DVEfiles/
+verdiLog/
+novas*
+
+# Python
+__pycache__/
+*.pyc
+
+# Editor / OS
+.vscode/
+*.swp
+*~
+.DS_Store

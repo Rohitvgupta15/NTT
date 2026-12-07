@@ -58,16 +58,16 @@ module tb_ntt_256point;
 
 
     initial begin
-        $readmemh("ntt256_input.hex",  in_vec);
-        $readmemh("ntt256_golden.hex", golden);
+        $readmemh("data/ntt256_input.hex",  in_vec);
+        $readmemh("data/ntt256_golden.hex", golden);
 
         rst_n = 0;
         start = 0;
         in    = 0;
         #1;                                          // CEN must be 1 for loadmem
-        uut.tw1.rf_0.loadmem("twiddle_rom.bin");
-        uut.c0.u_rf_0.loadmem("ntt_256_input_bank0.bin");  // coefficients -> ping buffer c0, parity bank 0
-        uut.c0.u_rf_1.loadmem("ntt_256_input_bank1.bin");  // coefficients -> ping buffer c0, parity bank 1
+        uut.tw1.rf_0.loadmem("data/twiddle_rom.bin");
+        uut.c0.u_rf_0.loadmem("data/ntt_256_input_bank0.bin");  // coefficients -> ping buffer c0, parity bank 0
+        uut.c0.u_rf_1.loadmem("data/ntt_256_input_bank1.bin");  // coefficients -> ping buffer c0, parity bank 1
         repeat (2) @(posedge clk);
         rst_n = 1;
 
@@ -106,7 +106,7 @@ module tb_ntt_256point;
 
     // Waveform dump
     initial begin
-        $dumpfile("ntt_256point.vcd");
+        $dumpfile("build/ntt_256point.vcd");
         $dumpvars(0, tb_ntt_256point);
     end
 

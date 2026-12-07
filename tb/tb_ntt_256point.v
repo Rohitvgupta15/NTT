@@ -76,8 +76,8 @@ module tb_ntt_256point;
 //              $time - t_ntt_start, ($time - t_ntt_start) / 10, bfu_count);
 
     initial begin
-        $readmemh("ntt256_input.hex",  in_vec);
-        $readmemh("ntt256_golden.hex", golden);
+        $readmemh("data/ntt256_input.hex",  in_vec);
+        $readmemh("data/ntt256_golden.hex", golden);
 
         rst_n = 0;
         start = 0;
@@ -122,7 +122,7 @@ module tb_ntt_256point;
 
     // Waveform dump
     initial begin
-        $dumpfile("ntt_256point.vcd");
+        $dumpfile("build/ntt_256point.vcd");
         $dumpvars(0, tb_ntt_256point);
     end
 

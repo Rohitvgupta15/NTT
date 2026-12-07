@@ -25,7 +25,7 @@ module tb_twiddle_factor_mem;
 
     initial begin 
         rst_n = 0;
-        tw1.rf_0.loadmem("twiddle_rom.bin");
+        tw1.rf_0.loadmem("data/twiddle_rom.bin");
         @(negedge clk)
        
         @(negedge clk)

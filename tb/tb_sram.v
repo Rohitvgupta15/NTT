@@ -62,12 +62,12 @@ module tb_sram;
 
   // ---------------- test sequence ----------------
   initial begin
-    $dumpfile("tb_sram.vcd");
+    $dumpfile("build/tb_sram.vcd");
     $dumpvars(0, tb_sram);
 
     // ===== Test 1 : load memory from file, then read =====
     $display("Test 1: loadmem + read");
-    fd = $fopen("sram_init.hex", "w");
+    fd = $fopen("build/sram_init.hex", "w");
     for (i = 0; i < WORDS; i = i + 1) begin
       expected[i] = (i * 13 + 7) % 3329;      // values < Q=3329
       $fdisplay(fd, "%h", expected[i]);
@@ -75,7 +75,7 @@ module tb_sram;
     $fclose(fd);
 
     #12;                                    // CEN is high here (required by loadmem)
-    u_sram.loadmem("sram_init.hex");
+    u_sram.loadmem("build/sram_init.hex");
 
     for (i = 0; i < WORDS; i = i + 1)
       sram_read_check(i, expected[i]);

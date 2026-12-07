@@ -59,8 +59,8 @@ initial begin
 
     initial begin
         rst_n = 0;
-        c.u_rf_0.loadmem("ntt_256_input_even.bin");
-        c.u_rf_1.loadmem("ntt_256_input_odd.bin");
+        c.u_rf_0.loadmem("data/ntt_256_input_bank0.bin");
+        c.u_rf_1.loadmem("data/ntt_256_input_bank1.bin");
     #1;
     //    write;
        read;

@@ -124,7 +124,7 @@ module tb_ntt_2point;
 
     // Waveform dump
     initial begin
-        $dumpfile("ntt_2point.vcd");
+        $dumpfile("build/ntt_2point.vcd");
         $dumpvars(0, tb_ntt_2point);
     end
 

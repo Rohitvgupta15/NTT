@@ -138,7 +138,7 @@ module tb_ntt_4point;
 
     // Waveform dump
     initial begin
-        $dumpfile("ntt_4point.vcd");
+        $dumpfile("build/ntt_4point.vcd");
         $dumpvars(0, tb_ntt_4point);
     end
 

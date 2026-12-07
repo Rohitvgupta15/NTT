@@ -4,6 +4,11 @@ Compatible with Python 3.6+
 """
 
 import random
+import os
+
+# Output files go to <repo>/data, regardless of where the script is run from
+DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+
 
 Q = 3329
 N = 256
@@ -49,10 +54,10 @@ random_input = [random.randint(0, Q - 1) for _ in range(N)]
 golden_output = ntt_mlkem(random_input)
 
 # Write to files
-with open("ntt256_input.hex", "w") as f:
+with open(os.path.join(DATA_DIR, "ntt256_input.hex"), "w") as f:
     f.write(format_hex_lines(random_input) + "\n")
 
-with open("ntt256_golden.hex", "w") as f:
+with open(os.path.join(DATA_DIR, "ntt256_golden.hex"), "w") as f:
     f.write(format_hex_lines(golden_output) + "\n")
 
 print("Files 'ntt256_input.hex' and 'ntt256_golden.hex' created successfully.")
@@ -70,7 +75,7 @@ for a, val in enumerate(random_input):
     banks[parity(a)][a >> 1] = val
 
 for b in range(2):
-    with open(f"ntt_256_input_bank{b}.bin", "w") as f:
+    with open(os.path.join(DATA_DIR, f"ntt_256_input_bank{b}.bin"), "w") as f:
         f.write("\n".join(f"{val:012b}" for val in banks[b]) + "\n")
 
 print("Files 'ntt_256_input_bank0.bin' and 'ntt_256_input_bank1.bin' created successfully.")
