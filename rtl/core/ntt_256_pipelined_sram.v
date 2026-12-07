@@ -23,7 +23,6 @@ module ntt_256point #(
     input  wire                 clk,
     input  wire                 rst_n,
     input  wire                 start,   // coefficients already loaded in c
-    output wire [256*WIDTH-1:0] out,     // simulation only (reads RF model)
     output reg                  done
 );
 
@@ -246,35 +245,6 @@ module ntt_256point #(
         end
     end
 
-    // -------------------------------------------------------------
-    // Output (simulation only: reads inside the rf_sp_128 model)
-    //   result is in the memory written by the last stage:
-    //   NUM_STAGE odd -> c1, even -> c0
-    //   coefficient a -> bank ^a, row r = a[7:1]
-    //   rf_sp_128 mem[0:15] x 96 bit (mux 8): row r -> mem[r>>3], bit j at j*8 + r[2:0]
-    // -------------------------------------------------------------
-    function automatic [WIDTH-1:0] rf_word(input [95:0] row, input [2:0] col);
-        integer j;
-        for (j = 0; j < WIDTH; j = j + 1)
-            rf_word[j] = row[j*8 + col];
-    endfunction
-
-    genvar k;
-    generate
-        for (k = 0; k < N; k = k + 1) begin : g_out
-            localparam [AW-1:0] A = k;
-            if (NUM_STAGE % 2) begin : g_c1
-                if (^A)
-                    assign out[k*WIDTH +: WIDTH] = rf_word(c1.u_rf_1.mem[A[7:4]], A[3:1]);
-                else
-                    assign out[k*WIDTH +: WIDTH] = rf_word(c1.u_rf_0.mem[A[7:4]], A[3:1]);
-            end else begin : g_c0
-                if (^A)
-                    assign out[k*WIDTH +: WIDTH] = rf_word(c0.u_rf_1.mem[A[7:4]], A[3:1]);
-                else
-                    assign out[k*WIDTH +: WIDTH] = rf_word(c0.u_rf_0.mem[A[7:4]], A[3:1]);
-            end
-        end
-    endgenerate
+   
 
 endmodule

@@ -11,9 +11,14 @@ module tb_ntt_256point;
     wire [N*WIDTH-1:0]     out;
     wire                   done;
 
-    ntt_256point #(.WIDTH(WIDTH), .Q(Q)) uut (
-        .clk(clk), .rst_n(rst_n), .start(start),
-        .out(out), .done(done)
+    ntt_256point #(
+        .WIDTH(WIDTH), 
+        .Q(Q)) 
+    uut (
+        .clk(clk), 
+        .rst_n(rst_n), 
+        .start(start),
+        .done(done)
     );
 
     // Clock: period 10
@@ -84,6 +89,36 @@ module tb_ntt_256point;
                     $display("MISMATCH out[%0d] = %h  golden = %h", i, coef(out, i), golden[i]);
                 errors = errors + 1;
             end
+         // -------------------------------------------------------------
+    // Output (simulation only: reads inside the rf_sp_128 model)
+    //   result is in the memory written by the last stage:
+    //   NUM_STAGE odd -> c1, even -> c0
+    //   coefficient a -> bank ^a, row r = a[7:1]
+    //   rf_sp_128 mem[0:15] x 96 bit (mux 8): row r -> mem[r>>3], bit j at j*8 + r[2:0]
+    // -------------------------------------------------------------
+    function automatic [WIDTH-1:0] rf_word(input [95:0] row, input [2:0] col);
+        integer j;
+        for (j = 0; j < WIDTH; j = j + 1)
+            rf_word[j] = row[j*8 + col];
+    endfunction
+
+    genvar k;
+    generate
+        for (k = 0; k < N; k = k + 1) begin : g_out
+            localparam [AW-1:0] A = k;
+            if (NUM_STAGE % 2) begin : g_c1
+                if (^A)
+                    assign out[k*WIDTH +: WIDTH] = rf_word(uut.c1.u_rf_1.mem[A[7:4]], A[3:1]);
+                else
+                    assign out[k*WIDTH +: WIDTH] = rf_word(uut.c1.u_rf_0.mem[A[7:4]], A[3:1]);
+            end else begin : g_c0
+                if (^A)
+                    assign out[k*WIDTH +: WIDTH] = rf_word(uut.c0.u_rf_1.mem[A[7:4]], A[3:1]);
+                else
+                    assign out[k*WIDTH +: WIDTH] = rf_word(uut.c0.u_rf_0.mem[A[7:4]], A[3:1]);
+            end
+        end
+    endgenerate
 
         $display("==================================================");
         $display("NTT completed at t=%0t", $time);
@@ -94,7 +129,8 @@ module tb_ntt_256point;
 
         if (errors == 0) $display("*** PASS : output matches golden reference ***");
         else             $display("*** FAIL : %0d / %0d coefficients mismatch ***", errors, N);
-        #20 $finish;
+        #20
+         $finish;
     end
 
     // Timeout so the sim never hangs if done never comes
